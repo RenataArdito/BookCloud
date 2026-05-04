@@ -21,7 +21,7 @@ Criar uma plataforma acessível e interativa para:
 
 ---
 
-## 🧩 Funcionalidades
+## Funcionalidades
 
 - Visualização de livros
 - Publicação de posts
@@ -52,7 +52,7 @@ Criar uma plataforma acessível e interativa para:
 
 ---
 
-## 🏗️ Arquitetura
+## Arquitetura
 
 O projeto segue o padrão **MVC (Model-View-Controller)**:
 
@@ -62,7 +62,18 @@ O projeto segue o padrão **MVC (Model-View-Controller)**:
 
 ---
 
-## ⚙️ Como Executar o Projeto 
+## Estrutura do Projeto
+```src/
+ ├── controller/
+ ├── model/
+ ├── repository/
+ ├── service/
+ └── resources/
+ ```
+
+---
+
+## Como Executar o Projeto 
 (Etapa que foi utilizada durante a matéria universitária)
 
 ```bash
@@ -75,6 +86,7 @@ cd BookCloud
 # Execute o projeto (exemplo com Spring Boot)
 ./mvnw spring-boot:run
 ```
+
 **Autoras**:
 
 1. 10418084 - Andrea Cecilia Garcia - Aws Academy
