@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--/* Page shell. Usage: <html th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'shelf')}"> */-->
+<html lang="en" class="no-js" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content, nav)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BookCloud is a personal reading shelf: catalogue your books, track what you are reading and see your reading year at a glance.">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13120f" media="(prefers-color-scheme: dark)">
+  <title th:replace="${title}">BookCloud</title>
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin th:href="@{/fonts/inter-latin-wght-normal.woff2}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin th:href="@{/fonts/lora-latin-wght-normal.woff2}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" th:href="@{/books}">
+        <svg class="brand__mark" aria-hidden="true" focusable="false"><use th:href="@{/img/icons.svg} + '#logo'"></use></svg>
+        <span class="brand__name">BookCloud</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a th:href="@{/books}" th:aria-current="${nav == 'shelf'} ? 'page' : null">Shelf</a>
+        <a th:href="@{/insights}" th:aria-current="${nav == 'insights'} ? 'page' : null">Insights</a>
+      </nav>
+      <a class="btn btn--primary btn--sm" th:href="@{/books/new}">
+        <svg th:replace="~{fragments/ui :: icon('plus')}"></svg>
+        <span class="btn__label">Add book</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main" class="site-main" th:replace="${content}"></main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>BookCloud · Your next chapter starts here.</p>
+      <div class="site-footer__links">
+        <a th:href="@{/api/docs/ui}">API docs</a>
+        <a href="https://openlibrary.org/dev/docs/api/covers" rel="noopener">Covers by Open Library</a>
+      </div>
+    </div>
+  </footer>
+
+  <div th:replace="~{fragments/ui :: toast}"></div>
+</body>
+</html>

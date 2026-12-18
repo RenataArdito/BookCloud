@@ -1,0 +1,14 @@
+{
+  "name": "bookcloud-report-lambda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AWS Lambda that builds a reading report from the BookCloud API (GET /api/stats).",
+  "type": "module",
+  "main": "index.mjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

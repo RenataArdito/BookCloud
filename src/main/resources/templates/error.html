@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, '')}">
+<head>
+  <title>Something went wrong · BookCloud</title>
+</head>
+<body>
+<main id="main" class="site-main">
+  <div class="container">
+    <section class="error-page" th:with="clientError=${status != null and status >= 400 and status < 500}">
+      <p class="error-page__code" th:text="${status} ?: 'Error'">500</p>
+      <h1 class="empty__title" th:text="${clientError} ? 'That request did not work' : 'Something went wrong on our side'">Something went wrong</h1>
+      <p class="empty__text" th:text="${clientError}
+          ? 'Check the address or go back and try again.'
+          : 'The problem has been logged. Please try again in a moment.'">Please try again.</p>
+      <a class="btn btn--primary" th:href="@{/books}">Back to your shelf</a>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'shelf')}">
+<head>
+  <title th:text="|${book.title} · BookCloud|">Book · BookCloud</title>
+</head>
+<body>
+<main id="main" class="site-main">
+  <div class="container">
+    <a class="back-link" th:href="@{/books}">
+      <svg th:replace="~{fragments/ui :: icon('arrow-left')}"></svg> Back to shelf
+    </a>
+
+    <article class="detail">
+      <div class="detail__cover">
+        <div th:replace="~{fragments/ui :: cover(${book}, 'lg')}"></div>
+      </div>
+
+      <div class="detail__body">
+        <header class="detail__heading">
+          <p class="eyebrow" th:text="${book.genre.label}">Fantasy</p>
+          <h1 class="page-title" th:text="${book.title}">Title</h1>
+          <p class="detail__byline">by <span th:text="${book.author}">Author</span></p>
+        </header>
+
+        <section class="panel" aria-labelledby="status-label">
+          <h2 id="status-label" class="panel__label">On your shelf as</h2>
+          <form class="segmented" method="post" th:action="@{/books/{id}/status(id=${book.id})}">
+            <button th:each="s : ${statuses}" type="submit" name="status" class="segmented__option"
+                    th:value="${s.name()}" th:text="${s.label}"
+                    th:attr="aria-pressed=${s == book.status}">Reading</button>
+          </form>
+          <p class="status-note" th:if="${book.finishedOn != null}">
+            Finished on <time th:datetime="${book.finishedOn}" th:text="${#temporals.format(book.finishedOn, 'd MMMM yyyy')}">1 June 2026</time>.
+          </p>
+          <p class="status-note" th:if="${book.finishedOn == null and book.status.name() == 'READ'}">Finished.</p>
+        </section>
+
+        <div class="rating-line">
+          <th:block th:if="${book.rating != null}">
+            <span th:replace="~{fragments/ui :: stars(${book.rating}, 'stars--lg')}"></span>
+            <span th:text="|${book.rating} of 5|">4 of 5</span>
+          </th:block>
+          <span th:if="${book.rating == null}" class="muted">Not rated yet</span>
+        </div>
+
+        <blockquote th:if="${book.notes != null}" class="notes" th:text="${book.notes}">Notes</blockquote>
+
+        <dl class="meta-list">
+          <div th:if="${book.publisher != null}">
+            <dt>Publisher</dt>
+            <dd th:text="${book.publisher}">Publisher</dd>
+          </div>
+          <div th:if="${book.publicationYear != null}">
+            <dt>Edition year</dt>
+            <dd th:text="${book.publicationYear}">2020</dd>
+          </div>
+          <div th:if="${book.pages != null}">
+            <dt>Pages</dt>
+            <dd th:text="${#numbers.formatInteger(book.pages, 1, 'COMMA')}">320</dd>
+          </div>
+          <div th:if="${book.isbn != null}">
+            <dt>ISBN</dt>
+            <dd th:text="${book.isbn}">9780000000000</dd>
+          </div>
+          <div>
+            <dt>Added</dt>
+            <dd><time th:datetime="${book.createdAt}" th:text="${#temporals.format(book.createdAt, 'd MMM yyyy')}">1 Jan 2026</time></dd>
+          </div>
+        </dl>
+
+        <div class="actions">
+          <a class="btn btn--secondary" th:href="@{/books/{id}/edit(id=${book.id})}">
+            <svg th:replace="~{fragments/ui :: icon('edit')}"></svg> Edit details
+          </a>
+          <form method="post" th:action="@{/books/{id}/delete(id=${book.id})}" data-confirm="confirm-delete">
+            <button type="submit" class="btn btn--danger-quiet">
+              <svg th:replace="~{fragments/ui :: icon('trash')}"></svg> Remove
+            </button>
+          </form>
+        </div>
+      </div>
+    </article>
+
+    <dialog id="confirm-delete" class="dialog" aria-labelledby="confirm-delete-title" aria-describedby="confirm-delete-text">
+      <h2 id="confirm-delete-title" class="dialog__title">Remove this book?</h2>
+      <p id="confirm-delete-text" class="dialog__text">
+        “<span th:text="${book.title}">Title</span>”, its rating and your notes will be deleted. This can’t be undone.
+      </p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--secondary" data-dialog-cancel autofocus>Keep it</button>
+        <button type="button" class="btn btn--danger" data-dialog-confirm>Remove book</button>
+      </div>
+    </dialog>
+  </div>
+</main>
+</body>
+</html>
