@@ -36,6 +36,9 @@ class BookRepositoryTest extends PostgresTestSupport {
 
     @BeforeEach
     void seed() {
+        // The server is shared with the web tests, which may have left books behind (test classes run in
+        // filesystem order, which differs between operating systems). Rolled back with the test transaction.
+        repository.deleteAllInBatch();
         save(book("The Hobbit", "J. R. R. Tolkien").genre(Genre.FANTASY).status(ReadingStatus.READ)
                 .rating(5).pages(310).isbn("978-0-547-92822-7"));
         save(book("Dune", "Frank Herbert").genre(Genre.SCIENCE_FICTION).status(ReadingStatus.READ)
