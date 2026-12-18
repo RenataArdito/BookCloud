@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'shelf')}">
+<head>
+  <title th:text="${bookId == null} ? 'Add a book · BookCloud' : 'Edit book · BookCloud'">Add a book · BookCloud</title>
+</head>
+<body>
+<main id="main" class="site-main" th:with="editing=${bookId != null}">
+  <div class="container form-shell">
+    <a class="back-link" th:href="${editing} ? @{/books/{id}(id=${bookId})} : @{/books}">
+      <svg th:replace="~{fragments/ui :: icon('arrow-left')}"></svg>
+      <th:block th:text="${editing} ? 'Back to book' : 'Back to shelf'">Back to shelf</th:block>
+    </a>
+
+    <header class="page-head">
+      <div class="page-head__text">
+        <p class="eyebrow" th:text="${editing} ? 'Edit' : 'New entry'">New entry</p>
+        <h1 class="page-title" th:text="${editing} ? 'Edit details' : 'Add a book'">Add a book</h1>
+        <p class="lede">Only the title, author and genre are required. Add an ISBN to show the real cover.</p>
+      </div>
+    </header>
+
+    <form class="form-card" method="post" novalidate th:object="${book}"
+          th:action="${editing} ? @{/books/{id}(id=${bookId})} : @{/books}">
+
+      <div th:if="${#fields.hasErrors('*')}" class="error-summary" role="alert" tabindex="-1" data-autofocus>
+        <h2 class="error-summary__title">
+          <svg th:replace="~{fragments/ui :: icon('alert')}"></svg>
+          <span th:text="${#fields.errors('*').size() == 1} ? 'Please fix 1 field' : |Please fix ${#fields.errors('*').size()} fields|">Please fix 2 fields</span>
+        </h2>
+        <ul>
+          <li th:each="err : ${#fields.detailedErrors('*')}">
+            <a th:href="|#${err.fieldName}|" th:text="${err.message}">Enter a title.</a>
+          </li>
+        </ul>
+      </div>
+
+      <section class="form-section" aria-labelledby="section-book">
+        <h2 id="section-book" class="form-section__title">The book</h2>
+        <div class="form-grid">
+          <div class="field span-6" th:classappend="${#fields.hasErrors('title')} ? 'field--invalid'">
+            <label class="field__label" for="title">Title</label>
+            <input class="input" type="text" th:field="*{title}" required maxlength="255" autocomplete="off"
+                   th:attr="aria-invalid=${#fields.hasErrors('title')}, aria-describedby=${#fields.hasErrors('title')} ? 'title-error' : null">
+            <p class="field__error" id="title-error" th:if="${#fields.hasErrors('title')}">
+              <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{title}">Error</span>
+            </p>
+          </div>
+
+          <div class="field span-3" th:classappend="${#fields.hasErrors('author')} ? 'field--invalid'">
+            <label class="field__label" for="author">Author</label>
+            <input class="input" type="text" th:field="*{author}" required maxlength="255" autocomplete="off"
+                   th:attr="aria-invalid=${#fields.hasErrors('author')}, aria-describedby=${#fields.hasErrors('author')} ? 'author-error' : null">
+            <p class="field__error" id="author-error" th:if="${#fields.hasErrors('author')}">
+              <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{author}">Error</span>
+            </p>
+          </div>
+
+          <div class="field span-3" th:classappend="${#fields.hasErrors('publisher')} ? 'field--invalid'">
+            <label class="field__label" for="publisher">Publisher <span class="optional">(optional)</span></label>
+            <input class="input" type="text" th:field="*{publisher}" maxlength="255" autocomplete="off"
+                   th:attr="aria-invalid=${#fields.hasErrors('publisher')}, aria-describedby=${#fields.hasErrors('publisher')} ? 'publisher-error' : null">
+            <p class="field__error" id="publisher-error" th:if="${#fields.hasErrors('publisher')}">
+              <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{publisher}">Error</span>
+            </p>
+          </div>
+
+          <div class="field span-2" th:classappend="${#fields.hasErrors('genre')} ? 'field--invalid'">
+            <label class="field__label" for="genre">Genre</label>
+            <select class="select" th:field="*{genre}" required
+                    th:attr="aria-invalid=${#fields.hasErrors('genre')}, aria-describedby=${#fields.hasErrors('genre')} ? 'genre-error' : null">
+              <option value="">Choose…</option>
+              <option th:each="g : ${genres}" th:value="${g}" th:text="${g.label}">Fantasy</option>
+            </select>
+            <p class="field__error" id="genre-error" th:if="${#fields.hasErrors('genre')}">
+              <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{genre}">Error</span>
+            </p>
+          </div>
+
+          <div class="field span-2" th:classappend="${#fields.hasErrors('pages')} ? 'field--invalid'">
+            <label class="field__label" for="pages">Pages <span class="optional">(optional)</span></label>
+            <input class="input" type="text" inputmode="numeric" th:field="*{pages}" autocomplete="off"
+                   th:attr="aria-invalid=${#fields.hasErrors('pages')}, aria-describedby=${#fields.hasErrors('pages')} ? 'pages-error' : null">
+            <p class="field__error" id="pages-error" th:if="${#fields.hasErrors('pages')}">
+              <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{pages}">Error</span>
+            </p>
+          </div>
+
+          <div class="field span-2" th:classappend="${#fields.hasErrors('publicationYear')} ? 'field--invalid'">
+            <label class="field__label" for="publicationYear">Edition year <span class="optional">(optional)</span></label>
+            <input class="input" type="text" inputmode="numeric" maxlength="4" th:field="*{publicationYear}" autocomplete="off"
+                   th:attr="aria-invalid=${#fields.hasErrors('publicationYear')}, aria-describedby=${#fields.hasErrors('publicationYear')} ? 'publicationYear-error' : null">
+            <p class="field__error" id="publicationYear-error" th:if="${#fields.hasErrors('publicationYear')}">
+              <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{publicationYear}">Error</span>
+            </p>
+          </div>
+
+          <div class="field span-3" th:classappend="${#fields.hasErrors('isbn')} ? 'field--invalid'">
+            <label class="field__label" for="isbn">ISBN <span class="optional">(optional)</span></label>
+            <input class="input" type="text" th:field="*{isbn}" maxlength="20" autocomplete="off" spellcheck="false"
+                   th:attr="aria-invalid=${#fields.hasErrors('isbn')}, aria-describedby=${#fields.hasErrors('isbn')} ? 'isbn-hint isbn-error' : 'isbn-hint'">
+            <p class="field__hint" id="isbn-hint">ISBN-10 or ISBN-13, hyphens allowed. Used to fetch the cover.</p>
+            <p class="field__error" id="isbn-error" th:if="${#fields.hasErrors('isbn')}">
+              <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{isbn}">Error</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="section-reading">
+        <h2 id="section-reading" class="form-section__title">Your reading</h2>
+
+        <fieldset class="field field-group" th:classappend="${#fields.hasErrors('status')} ? 'field--invalid'">
+          <legend class="field__label">Status</legend>
+          <div class="choices">
+            <div class="choice" th:each="s, it : ${statuses}">
+              <input type="radio" th:field="*{status}" th:value="${s}">
+              <label th:for="${#ids.prev('status')}" th:text="${s.label}">Reading</label>
+            </div>
+          </div>
+          <p class="field__error" th:if="${#fields.hasErrors('status')}">
+            <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{status}">Error</span>
+          </p>
+          <p class="field__hint">Marking a book as read records today as the day you finished it.</p>
+        </fieldset>
+
+        <fieldset class="field field-group" th:classappend="${#fields.hasErrors('rating')} ? 'field--invalid'">
+          <legend class="field__label">Rating <span class="optional">(optional)</span></legend>
+          <div class="rating-input">
+            <th:block th:each="n : ${#numbers.sequence(1, 5)}">
+              <input type="radio" data-star th:field="*{rating}" th:value="${n}">
+              <label class="star-label" th:for="${#ids.prev('rating')}">
+                <svg th:replace="~{fragments/ui :: icon('star')}"></svg>
+                <span class="visually-hidden" th:text="${n == 1} ? '1 star' : |${n} stars|">1 star</span>
+              </label>
+            </th:block>
+            <input type="radio" id="rating-none" name="rating" value="" th:checked="*{rating == null}">
+            <label class="clear-label" for="rating-none">No rating</label>
+          </div>
+          <p class="field__error" th:if="${#fields.hasErrors('rating')}">
+            <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{rating}">Error</span>
+          </p>
+        </fieldset>
+
+        <div class="field" th:classappend="${#fields.hasErrors('notes')} ? 'field--invalid'">
+          <label class="field__label" for="notes">Notes <span class="optional">(optional)</span></label>
+          <textarea class="textarea" th:field="*{notes}" maxlength="2000" data-counter
+                    placeholder="A favourite line, a thought, who recommended it…"
+                    th:attr="aria-invalid=${#fields.hasErrors('notes')}, aria-describedby=${#fields.hasErrors('notes')} ? 'notes-error' : null"></textarea>
+          <p class="field__error" id="notes-error" th:if="${#fields.hasErrors('notes')}">
+            <svg th:replace="~{fragments/ui :: icon('alert')}"></svg><span th:errors="*{notes}">Error</span>
+          </p>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary" th:text="${editing} ? 'Save changes' : 'Add to shelf'">Add to shelf</button>
+        <a class="btn btn--ghost" th:href="${editing} ? @{/books/{id}(id=${bookId})} : @{/books}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+</body>
+</html>

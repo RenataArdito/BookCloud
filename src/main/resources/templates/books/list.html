@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'shelf')}">
+<head>
+  <title th:text="${filters.status != null} ? |${filters.status.label} · BookCloud| : 'Your shelf · BookCloud'">Your shelf · BookCloud</title>
+</head>
+<body>
+<main id="main" class="site-main">
+  <div class="container">
+
+    <!--/* First run: nothing on the shelf at all. */-->
+    <section th:if="${stats.empty}" class="empty" aria-labelledby="empty-title">
+      <svg th:replace="~{fragments/ui :: empty-art}"></svg>
+      <h1 id="empty-title" class="empty__title">Your next chapter starts here.</h1>
+      <p class="empty__text">Add the books you are reading, the ones you have finished and the ones you can't wait to start. BookCloud keeps them in one calm place.</p>
+      <a class="btn btn--primary" th:href="@{/books/new}">
+        <svg th:replace="~{fragments/ui :: icon('plus')}"></svg>
+        Add your first book
+      </a>
+    </section>
+
+    <th:block th:unless="${stats.empty}">
+      <header class="page-head">
+        <div class="page-head__text">
+          <p class="eyebrow">Your library</p>
+          <h1 class="page-title">The shelf</h1>
+          <p class="lede">
+            <span th:text="${stats.totalBooks == 1} ? '1 book' : |${#numbers.formatInteger(stats.totalBooks, 1, 'COMMA')} books|">12 books</span>
+            · <span th:text="|${stats.inProgress()} in progress|">2 in progress</span>
+            · <span th:text="|${stats.finishedThisYear} finished in ${stats.year}|">5 finished in 2026</span>
+          </p>
+        </div>
+      </header>
+
+      <div class="shelf-controls">
+        <nav class="tabs" aria-label="Filter by reading status">
+          <a class="tabs__item" th:href="${filters.statusUrl(null)}"
+             th:aria-current="${filters.status == null} ? 'page' : null">
+            All <span class="tabs__count" th:text="${stats.totalBooks}">12</span>
+          </a>
+          <a th:each="s : ${statuses}" class="tabs__item" th:href="${filters.statusUrl(s)}"
+             th:aria-current="${filters.status == s} ? 'page' : null">
+            <th:block th:text="${s.label}">Reading</th:block>
+            <span class="tabs__count" th:text="${stats.count(s)}">2</span>
+          </a>
+        </nav>
+
+        <form class="toolbar" role="search" method="get" th:action="@{/books}" data-autosubmit>
+          <input th:if="${filters.status != null}" type="hidden" name="status" th:value="${filters.status.slug}">
+          <div class="search">
+            <label for="q" class="visually-hidden">Search your shelf</label>
+            <svg th:replace="~{fragments/ui :: icon('search')}"></svg>
+            <input id="q" class="input" type="search" name="q" th:value="${filters.q}"
+                   placeholder="Search by title, author or ISBN" maxlength="100" autocomplete="off" enterkeyhint="search">
+          </div>
+          <div>
+            <label for="genre" class="visually-hidden">Genre</label>
+            <select id="genre" name="genre" class="select">
+              <option value="">All genres</option>
+              <option th:each="g : ${genres}" th:value="${#strings.toLowerCase(g.name())}"
+                      th:selected="${g == filters.genre}" th:text="${g.label}">Fantasy</option>
+            </select>
+          </div>
+          <div>
+            <label for="sort" class="visually-hidden">Sort by</label>
+            <select id="sort" name="sort" class="select" th:attr="data-default=${defaultSort}">
+              <option th:each="s : ${sorts}" th:value="${s.param}" th:selected="${s == filters.sort}"
+                      th:text="${s.label}">Recently added</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn--secondary" data-js-hide>Apply</button>
+        </form>
+
+        <p class="results-line" role="status">
+          <span th:if="${books.totalElements > 0}"
+                th:text="|Showing ${books.number * books.size + 1}–${books.number * books.size + books.numberOfElements} of ${books.totalElements}|">Showing 1–12 of 12</span>
+          <a th:if="${filters.filtered}" th:href="${filters.clearUrl()}">Clear filters</a>
+        </p>
+      </div>
+
+      <!--/* Filters matched nothing. */-->
+      <section th:if="${books.empty}" class="empty" aria-labelledby="no-results-title">
+        <h2 id="no-results-title" class="empty__title">No books match these filters</h2>
+        <p class="empty__text" th:if="${filters.q != null}">
+          Nothing on your shelf matches “<span th:text="${filters.q}">query</span>”. Check the spelling or try fewer words.
+        </p>
+        <p class="empty__text" th:unless="${filters.q != null}">Try another status or genre.</p>
+        <a class="btn btn--secondary" th:href="${filters.clearUrl()}">Clear filters</a>
+      </section>
+
+      <h2 th:unless="${books.empty}" id="books-heading" class="visually-hidden">Books</h2>
+      <ul th:unless="${books.empty}" class="shelf-grid" aria-labelledby="books-heading">
+        <li th:each="book : ${books.content}">
+          <article th:replace="~{fragments/ui :: card(${book})}"></article>
+        </li>
+      </ul>
+
+      <nav th:if="${books.totalPages > 1}" class="pagination" aria-label="Pages">
+        <a th:if="${books.hasPrevious()}" th:href="${filters.pageUrl(books.number)}" rel="prev">
+          <svg th:replace="~{fragments/ui :: icon('chevron-left')}"></svg> Previous
+        </a>
+        <span th:unless="${books.hasPrevious()}" class="is-disabled" aria-hidden="true">
+          <svg th:replace="~{fragments/ui :: icon('chevron-left')}"></svg> Previous
+        </span>
+        <th:block th:each="n : ${filters.pageWindow(books.number + 1, books.totalPages)}">
+          <span th:if="${n == null}" aria-hidden="true">…</span>
+          <a th:unless="${n == null}" th:href="${filters.pageUrl(n)}" th:text="${n}"
+             th:aria-current="${n == books.number + 1} ? 'page' : null"
+             th:aria-label="|Page ${n}|">1</a>
+        </th:block>
+        <a th:if="${books.hasNext()}" th:href="${filters.pageUrl(books.number + 2)}" rel="next">
+          Next <svg th:replace="~{fragments/ui :: icon('chevron-right')}"></svg>
+        </a>
+        <span th:unless="${books.hasNext()}" class="is-disabled" aria-hidden="true">
+          Next <svg th:replace="~{fragments/ui :: icon('chevron-right')}"></svg>
+        </span>
+      </nav>
+    </th:block>
+  </div>
+</main>
+</body>
+</html>

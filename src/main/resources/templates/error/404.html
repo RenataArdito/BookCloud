@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, '')}">
+<head>
+  <title>Page not found · BookCloud</title>
+</head>
+<body>
+<main id="main" class="site-main">
+  <div class="container">
+    <section class="error-page">
+      <p class="error-page__code">404</p>
+      <h1 class="empty__title">This page is not on the shelf</h1>
+      <p class="empty__text">The book may have been removed, or the link is mistyped.</p>
+      <a class="btn btn--primary" th:href="@{/books}">Back to your shelf</a>
+    </section>
+  </div>
+</main>
+</body>
+</html>

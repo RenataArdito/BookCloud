@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::main}, 'insights')}">
+<head>
+  <title>Insights · BookCloud</title>
+</head>
+<body>
+<main id="main" class="site-main">
+  <div class="container">
+    <header class="page-head">
+      <div class="page-head__text">
+        <p class="eyebrow">Your reading life</p>
+        <h1 class="page-title">Insights</h1>
+        <p class="lede">A live view of your shelf, calculated from the books you have catalogued.</p>
+      </div>
+    </header>
+
+    <section th:if="${stats.empty}" class="empty" aria-labelledby="insights-empty-title">
+      <svg th:replace="~{fragments/ui :: empty-art}"></svg>
+      <h2 id="insights-empty-title" class="empty__title">Nothing to measure yet</h2>
+      <p class="empty__text">Insights appear as soon as your shelf has its first book.</p>
+      <a class="btn btn--primary" th:href="@{/books/new}">
+        <svg th:replace="~{fragments/ui :: icon('plus')}"></svg> Add a book
+      </a>
+    </section>
+
+    <th:block th:unless="${stats.empty}">
+      <ul class="stat-tiles" aria-label="Key figures">
+        <li class="stat">
+          <span class="stat__label">Books on your shelf</span>
+          <span class="stat__value" th:text="${#numbers.formatInteger(stats.totalBooks, 1, 'COMMA')}">12</span>
+        </li>
+        <li class="stat">
+          <span class="stat__label" th:text="|Finished in ${stats.year}|">Finished in 2026</span>
+          <span class="stat__value" th:text="${stats.finishedThisYear}">5</span>
+        </li>
+        <li class="stat">
+          <span class="stat__label">Pages read</span>
+          <span class="stat__value" th:text="${#numbers.formatInteger(stats.pagesRead, 1, 'COMMA')}">2,340</span>
+        </li>
+        <li class="stat">
+          <span class="stat__label">Average rating</span>
+          <span class="stat__value" th:if="${stats.averageRating != null}">
+            <th:block th:text="${#numbers.formatDecimal(stats.averageRating, 1, 1)}">4.5</th:block><small> / 5</small>
+          </span>
+          <span class="stat__value" th:if="${stats.averageRating == null}">–<small> no ratings yet</small></span>
+        </li>
+      </ul>
+
+      <div class="insights-grid">
+        <section class="panel" aria-labelledby="status-title">
+          <div class="panel__head">
+            <h2 id="status-title" class="section-title">By status</h2>
+            <p>Share of the shelf</p>
+          </div>
+          <ul class="meter-list">
+            <li class="meter" th:each="s : ${statuses}" th:with="pct=${stats.percentOf(s)}">
+              <span class="meter__name" th:text="${s.label}">Reading</span>
+              <span class="meter__value" th:text="|${stats.count(s)} · ${pct}%|">2 · 17%</span>
+              <svg class="meter__bar" aria-hidden="true" focusable="false">
+                <rect class="meter__track" width="100%" height="8" rx="4"></rect>
+                <rect th:if="${pct > 0}" class="meter__fill" height="8" rx="4" th:attr="width=|${pct}%|"></rect>
+              </svg>
+            </li>
+          </ul>
+        </section>
+
+        <section class="panel" aria-labelledby="genre-title">
+          <div class="panel__head">
+            <h2 id="genre-title" class="section-title">By genre</h2>
+            <p>Books per genre</p>
+          </div>
+          <ul class="meter-list">
+            <li class="meter" th:each="g : ${stats.byGenre}" th:with="w=${stats.relativeWidth(g)}">
+              <span class="meter__name">
+                <a th:href="@{/books(genre=${#strings.toLowerCase(g.genre.name())})}" th:text="${g.genre.label}">Fantasy</a>
+              </span>
+              <span class="meter__value" th:text="${g.count}">3</span>
+              <svg class="meter__bar" aria-hidden="true" focusable="false">
+                <rect class="meter__track" width="100%" height="8" rx="4"></rect>
+                <rect th:if="${w > 0}" class="meter__fill" height="8" rx="4" th:attr="width=|${w}%|"></rect>
+              </svg>
+            </li>
+          </ul>
+        </section>
+
+        <section class="panel span-all" aria-labelledby="reading-title">
+          <div class="panel__head">
+            <h2 id="reading-title" class="section-title">Currently reading</h2>
+            <a th:if="${!reading.empty}" th:href="@{/books(status='reading')}">See all</a>
+          </div>
+          <p th:if="${reading.empty}" class="muted">
+            Nothing in progress. Pick something from your <a th:href="@{/books(status='want')}">want-to-read list</a>.
+          </p>
+          <ul th:unless="${reading.empty}" class="reading-now" aria-label="Books in progress">
+            <li th:each="book : ${reading}">
+              <article th:replace="~{fragments/ui :: card(${book})}"></article>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </th:block>
+  </div>
+</main>
+</body>
+</html>

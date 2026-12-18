@@ -1,0 +1,103 @@
+# ---------------------------------------------------------------------------
+# Default (production-like) configuration. Everything environment-specific or
+# secret comes from environment variables; see .env.example.
+# ---------------------------------------------------------------------------
+spring:
+  application:
+    name: bookcloud
+  profiles:
+    group:
+      dev: demo
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/bookcloud}
+    username: ${DB_USERNAME:bookcloud}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # the schema is owned by Flyway, never by Hibernate
+  flyway:
+    locations: classpath:db/migration
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+  web:
+    # The interface is in English; dates and numbers should not follow the server's locale.
+    locale: en
+    locale-resolver: fixed
+    resources:
+      # Fingerprinted static URLs (/css/app-<hash>.css) can be cached for a year.
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /**
+      cache:
+        cachecontrol:
+          max-age: 365d
+          cache-public: true
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+    whitelabel:
+      enabled: false
+  servlet:
+    session:
+      tracking-modes: cookie
+  compression:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/docs/ui
+  paths-to-match: /api/**
+
+logging:
+  level:
+    org.hibernate.SQL: warn
+
+---
+# Sample books on top of whatever database is configured.
+spring:
+  config:
+    activate:
+      on-profile: demo
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
+
+---
+# Zero-setup local run: in-memory H2 + demo data + live template reload.
+# ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:bookcloud;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+  thymeleaf:
+    cache: false
+  web:
+    resources:
+      chain:
+        cache: false
+      cache:
+        cachecontrol:
+          max-age: 0
